@@ -1,0 +1,40 @@
+﻿# Python environments
+.venv/
+.venv_py313/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Datasets and generated results
+data/
+results/
+research_backup_2026-12-04/
+
+# Model checkpoints and weights
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.h5
+*.weights
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

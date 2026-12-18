@@ -1,0 +1,86 @@
+# Master Experimental Configuration for Medical Lung Segmentation
+project:
+  name: "Medical-Lung-Segmentation-AttnUNetPlusPlus"
+  experiment_name: "domain_generalization_benchmark"
+  seed: 42
+  device: "cuda" # fallback to cpu if cuda unavailable
+
+hardware:
+  gpu_name: "NVIDIA GeForce RTX 3050 Laptop GPU"
+  target_vram_limit_gb: 5.5
+  mixed_precision: true # torch.cuda.amp.autocast
+
+data:
+  input_resolution: [256, 256]
+  channels: 1 # grayscale CXR
+  target_classes: 1 # binary lung mask
+
+  directories:
+    raw_montgomery: "data/raw/montgomery"
+    raw_shenzhen: "data/raw/shenzhen"
+    raw_jsrt: "data/raw/jsrt"
+    raw_covid_qu_ex: "data/raw/covid_qu_ex"
+    processed: "data/processed"
+    splits: "data/splits"
+
+  train_split_csv: "data/splits/train_split.csv"
+  val_split_csv: "data/splits/val_split.csv"
+  test_internal_csv: "data/splits/test_internal_split.csv"
+  test_jsrt_csv: "data/splits/test_jsrt.csv"
+  test_covid_csv: "data/splits/test_covid.csv"
+
+training:
+  batch_size: 2
+  num_workers: 2
+  epochs: 60
+  early_stopping_patience: 12
+  optimizer: "AdamW"
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  scheduler: "CosineAnnealingLR"
+  scheduler_t_max: 60
+  scheduler_min_lr: 1.0e-6
+
+
+
+loss:
+  type: "BCEDiceLoss"
+  lambda_focal: 0.3
+  lambda_dice: 0.5
+  lambda_boundary: 0.2
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+
+models:
+  baseline_unet:
+    in_channels: 1
+    num_classes: 1
+    features: [32, 64, 128, 256, 512]
+
+  attn_unet:
+    in_channels: 1
+    num_classes: 1
+    features: [32, 64, 128, 256, 512]
+
+  unet_plusplus:
+    in_channels: 1
+    num_classes: 1
+    deep_supervision: true
+    features: [32, 64, 128, 256, 512]
+
+  attn_unetpp:
+    in_channels: 1
+    num_classes: 1
+    deep_supervision: true
+    features: [32, 64, 128, 256, 512]
+
+evaluation:
+  metrics:
+    - "Dice"
+    - "IoU"
+    - "HD95"
+    - "ASD"
+    - "Precision"
+    - "Recall"
+    - "Specificity"
+  threshold: 0.5
